@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { loadAllProjects } from "@/lib/projects";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { Header } from "@/components/Header";
@@ -8,7 +9,10 @@ import type { Metadata } from "next";
 import fs from "fs";
 import path from "path";
 
-export const revalidate = 3600; // Revalidate every hour
+// Fully static: content comes from git-tracked data files, so it is
+// regenerated on every deploy/build (no ISR needed, and ISR is
+// incompatible with the GitHub Pages static export).
+export const revalidate = false;
 
 // Load all cache data
 function loadAllCacheData() {
@@ -49,11 +53,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Geographic Radar - Explore Indian Open Source Projects by Location",
     description: "Interactive analytics dashboard showing open source project distribution across Indian states and cities.",
-    url: "https://fossradar.dev/radar",
+    url: `${siteUrl}/radar`,
     type: "website",
   },
   alternates: {
-    canonical: "https://fossradar.dev/radar",
+    canonical: `${siteUrl}/radar`,
   },
 };
 
@@ -143,8 +147,8 @@ export default function RadarPage() {
     <div className="min-h-screen bg-gray-950">
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://fossradar.dev" },
-          { name: "Geographic Radar", url: "https://fossradar.dev/radar" },
+          { name: "Home", url: siteUrl },
+          { name: "Geographic Radar", url: `${siteUrl}/radar` },
         ]}
       />
 

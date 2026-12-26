@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Eye } from "lucide-react";
+import { withBasePath } from "@/lib/site";
 
 interface PageHitTrackerProps {
   slug: string;
@@ -12,9 +13,15 @@ export function PageHitTracker({ slug }: PageHitTrackerProps) {
 
   useEffect(() => {
     const trackHit = async () => {
+      const countKey = `hits-${slug}`;
+      let localHits = 0;
       try {
-        // Increment hit count
-        const response = await fetch("/api/hits", {
+        localHits = parseInt(localStorage.getItem(countKey) || "0", 10) || 0;
+      } catch {}
+
+      try {
+        // Increment hit count (shared counter, when a server API exists)
+        const response = await fetch(withBasePath("/api/hits"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -25,19 +32,15 @@ export function PageHitTracker({ slug }: PageHitTrackerProps) {
         if (response.ok) {
           const data = await response.json();
           setHits(data.hits);
+          return;
         }
+        throw new Error(`hits API responded ${response.status}`);
       } catch (error) {
-        console.error("Error tracking hit:", error);
-        // Fallback: try to get current hits without incrementing
-        try {
-          const response = await fetch(`/api/hits?slug=${slug}`);
-          if (response.ok) {
-            const data = await response.json();
-            setHits(data.hits);
-          }
-        } catch {
-          // Silent fail
-        }
+        // Static-host fallback (e.g. GitHub Pages has no /api/hits):
+        // keep a per-browser view count in localStorage.
+        localHits += 1;
+        try { localStorage.setItem(countKey, String(localHits)); } catch {}
+        setHits(localHits);
       }
     };
 

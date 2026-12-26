@@ -1,7 +1,13 @@
-import { ImageResponse } from 'next/og';
-import { getProjectBySlug } from '@/lib/projects';
+export const dynamic = 'force-static';
 
-export const runtime = 'edge';
+// Required for `output: "export"` (GitHub Pages): pre-render one OG image
+// per project at build time.
+export async function generateStaticParams() {
+  return loadAllProjects().map((project) => ({ slug: project.slug }));
+}
+import { ImageResponse } from 'next/og';
+import { loadAllProjects } from '@/lib/projects';
+
 export const alt = 'Project on FOSSRadar.dev';
 export const size = {
   width: 1200,
@@ -16,8 +22,7 @@ export default async function Image({
 }) {
   const { slug } = await params;
   
-  // We can't use the file-based project loading in edge runtime
-  // So we'll create a dynamic image based on slug
+  // Create a dynamic image based on slug
   const projectName = slug
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))

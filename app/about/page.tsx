@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { Header } from "@/components/Header";
 import { Github, Heart, Globe, Users, Code, Target, Zap, Plus, Radar, FileCode } from "lucide-react";
@@ -22,11 +23,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About FOSSRadar.dev - Join Us in Building India's Open Source Index",
     description: "We're building this together. Join the community of Indian developers creating the definitive open source index for India.",
-    url: "https://fossradar.dev/about",
+    url: `${siteUrl}/about`,
     type: "website",
   },
   alternates: {
-    canonical: "https://fossradar.dev/about",
+    canonical: `${siteUrl}/about`,
   },
 };
 
@@ -35,8 +36,8 @@ export default function AboutPage() {
     <div className="min-h-screen bg-gray-950">
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://fossradar.dev" },
-          { name: "About", url: "https://fossradar.dev/about" },
+          { name: "Home", url: siteUrl },
+          { name: "About", url: `${siteUrl}/about` },
         ]}
       />
 

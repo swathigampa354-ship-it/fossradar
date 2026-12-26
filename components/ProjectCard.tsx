@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Star, MapPin, ExternalLink, Github } from "lucide-react";
 import { Project } from "@/lib/schema";
 import { cn, formatNumber } from "@/lib/utils";
+import { withBasePath } from "@/lib/site";
 
 interface ProjectCardProps {
   project: Project;
@@ -42,7 +43,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {project.logo && !logoError ? (
           <div className="absolute inset-0 flex items-center justify-center p-6 sm:p-8">
             <img
-              src={project.logo}
+              src={withBasePath(project.logo)}
               alt={project.name}
               className="max-w-full max-h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity"
               onError={() => setLogoError(true)}

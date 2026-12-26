@@ -1,0 +1,78 @@
+name: Deploy to GitHub Pages
+
+# Builds the site as a fully static export (next.config.ts switches to
+# `output: "export"` when NEXT_PUBLIC_STATIC_EXPORT=true) and publishes it
+# to GitHub Pages at https://swathigampa354-ship-it.github.io/fossradar/
+#
+# Server-only API routes under app/api/ (webhook, upvote counter, admin
+# stats, dynamic OG image) cannot run on GitHub Pages, so they are moved
+# aside for this build only. The code stays in the repo for the Vercel
+# deployment; on Pages the UI falls back to localStorage for upvotes/views.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build search index
+        run: pnpm run build:index
+
+      - name: Exclude server API routes from static build
+        run: mv app/api /tmp/fossradar-server-api-routes
+
+      - name: Build static site for GitHub Pages
+        env:
+          NEXT_PUBLIC_STATIC_EXPORT: "true"
+          NEXT_PUBLIC_BASE_PATH: "/fossradar"
+          NEXT_PUBLIC_SITE_URL: "https://swathigampa354-ship-it.github.io/fossradar"
+        run: pnpm exec next build
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

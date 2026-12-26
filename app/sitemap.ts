@@ -1,11 +1,15 @@
 import { MetadataRoute } from "next";
 import { loadAllProjects } from "@/lib/projects";
+import { siteUrl } from "@/lib/site";
 
 // Revalidate sitemap every hour to ensure new projects appear
-export const revalidate = 3600;
+// Fully static: content comes from git-tracked data files, so it is
+// regenerated on every deploy/build (no ISR needed, and ISR is
+// incompatible with the GitHub Pages static export).
+export const revalidate = false;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://fossradar.dev";
+  const baseUrl = siteUrl;
   const projects = loadAllProjects();
 
   // Static pages

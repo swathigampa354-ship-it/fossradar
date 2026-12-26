@@ -1,6 +1,6 @@
+export const dynamic = 'force-static';
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
 export const alt = "FOSSRadar.dev - India's Open Source Directory";
 export const size = {
   width: 1200,

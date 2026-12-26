@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ThumbsUp } from "lucide-react";
 import { formatNumber } from "@/lib/utils";
+import { withBasePath } from "@/lib/site";
 
 interface ProjectUpvoteProps {
   slug: string;
@@ -16,6 +17,15 @@ export function ProjectUpvote({ slug }: ProjectUpvoteProps) {
 
   // Get localStorage key for this project
   const getStorageKey = () => `upvote-${slug}`;
+  const getCountKey = () => `upvote-count-${slug}`;
+
+  const readLocalCount = () => {
+    try {
+      return parseInt(localStorage.getItem(getCountKey()) || "0", 10) || 0;
+    } catch {
+      return 0;
+    }
+  };
 
   useEffect(() => {
     const fetchUpvoteData = async () => {
@@ -24,12 +34,19 @@ export function ProjectUpvote({ slug }: ProjectUpvoteProps) {
         // Check if user has already voted (from localStorage)
         const voted = localStorage.getItem(getStorageKey()) === 'true';
         setHasVoted(voted);
+        setCount(readLocalCount());
 
-        // Fetch current upvote count
-        const response = await fetch(`/api/upvote?slug=${encodeURIComponent(slug)}`);
-        if (response.ok) {
-          const data = await response.json();
-          setCount(data.count);
+        // Fetch current upvote count (shared counter, when a server API exists)
+        try {
+          const response = await fetch(withBasePath(`/api/upvote?slug=${encodeURIComponent(slug)}`));
+          if (response.ok) {
+            const data = await response.json();
+            setCount(data.count);
+            try { localStorage.setItem(getCountKey(), String(data.count)); } catch {}
+          }
+        } catch {
+          // No /api/upvote on static hosts (e.g. GitHub Pages) - keep the
+          // localStorage count so voting still works in this browser.
         }
       } catch (err) {
         console.error("[ProjectUpvote] Error:", err);
@@ -44,11 +61,22 @@ export function ProjectUpvote({ slug }: ProjectUpvoteProps) {
   const handleVote = async () => {
     if (isVoting) return;
 
+    const action = hasVoted ? 'unvote' : 'upvote';
+    const applyVote = (newCount: number) => {
+      setCount(newCount);
+      try { localStorage.setItem(getCountKey(), String(newCount)); } catch {}
+      if (action === 'upvote') {
+        localStorage.setItem(getStorageKey(), 'true');
+        setHasVoted(true);
+      } else {
+        localStorage.removeItem(getStorageKey());
+        setHasVoted(false);
+      }
+    };
+
     setIsVoting(true);
     try {
-      const action = hasVoted ? 'unvote' : 'upvote';
-
-      const response = await fetch("/api/upvote", {
+      const response = await fetch(withBasePath("/api/upvote"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -58,19 +86,14 @@ export function ProjectUpvote({ slug }: ProjectUpvoteProps) {
 
       if (response.ok) {
         const data = await response.json();
-        setCount(data.count);
-
-        // Update localStorage
-        if (action === 'upvote') {
-          localStorage.setItem(getStorageKey(), 'true');
-          setHasVoted(true);
-        } else {
-          localStorage.removeItem(getStorageKey());
-          setHasVoted(false);
-        }
+        applyVote(data.count);
+      } else {
+        throw new Error(`upvote API responded ${response.status}`);
       }
     } catch (err) {
-      console.error("[ProjectUpvote] Error voting:", err);
+      // Static-host fallback: remember this browser's vote locally.
+      const current = readLocalCount();
+      applyVote(action === 'upvote' ? current + 1 : Math.max(0, current - 1));
     } finally {
       setIsVoting(false);
     }

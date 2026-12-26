@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 import { Header } from "@/components/Header";
 import { Github, CheckCircle2, GitPullRequest, FileText, ExternalLink } from "lucide-react";
@@ -19,11 +20,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Submit Your Project - FOSSRadar.dev",
     description: "Step-by-step guide to submit your open source project to FOSSRadar.dev",
-    url: "https://fossradar.dev/submit",
+    url: `${siteUrl}/submit`,
     type: "website",
   },
   alternates: {
-    canonical: "https://fossradar.dev/submit",
+    canonical: `${siteUrl}/submit`,
   },
 };
 
@@ -68,8 +69,8 @@ export default function SubmitPage() {
   };
 
   const breadcrumbItems = [
-    { name: "Home", url: "https://fossradar.dev" },
-    { name: "Submit Project", url: "https://fossradar.dev/submit" },
+    { name: "Home", url: siteUrl },
+    { name: "Submit Project", url: `${siteUrl}/submit` },
   ];
 
   return (

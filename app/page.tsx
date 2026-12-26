@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { Header } from "@/components/Header";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
@@ -7,7 +8,10 @@ import type { Metadata } from "next";
 import fs from "fs";
 import path from "path";
 
-export const revalidate = 3600; // Revalidate every hour
+// Fully static: content comes from git-tracked data files, so it is
+// regenerated on every deploy/build (no ISR needed, and ISR is
+// incompatible with the GitHub Pages static export).
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "FOSSRadar.dev - Build India's Open Source Index Together | Community-Driven FOSS Directory",
@@ -35,11 +39,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FOSSRadar.dev - Build India's Open Source Index Together",
     description: "Join us in building India's open source index. A community-driven directory by developers, for developers. Add your project and be part of the movement.",
-    url: "https://fossradar.dev",
+    url: siteUrl,
     type: "website",
   },
   alternates: {
-    canonical: "https://fossradar.dev",
+    canonical: siteUrl,
   },
 };
 
@@ -63,7 +67,7 @@ export default function Home() {
     <div className="min-h-screen bg-gray-950">
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://fossradar.dev" },
+          { name: "Home", url: siteUrl },
         ]}
       />
 

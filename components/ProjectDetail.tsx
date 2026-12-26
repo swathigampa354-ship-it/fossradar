@@ -9,6 +9,7 @@ import { GitHubStarButton } from "./GitHubStarButton";
 import { ProjectUpvote } from "./ProjectUpvote";
 import { ExternalLink, Github, Star, GitBranch, Calendar, Scale, GitFork, Eye, AlertCircle, Clock, Code2, FileText } from "lucide-react";
 import { formatNumber, formatRelativeTime } from "@/lib/utils";
+import { siteUrl } from "@/lib/site";
 import Link from "next/link";
 
 interface ProjectCache {
@@ -49,7 +50,7 @@ interface ProjectDetailProps {
 
 export function ProjectDetail({ project, cache, similarProjects }: ProjectDetailProps) {
   const badgeMarkdown = `[![fossradar.dev: Verified](https://img.shields.io/badge/fossradar.dev-Verified-brightgreen?style=for-the-badge)](https://fossradar.dev/projects/${project.slug})`;
-  const projectUrl = `https://fossradar.dev/projects/${project.slug}`;
+  const projectUrl = `${siteUrl}/projects/${project.slug}`;
 
   return (
     <div className="max-w-4xl mx-auto">

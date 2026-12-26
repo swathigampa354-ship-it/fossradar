@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { loadAllProjects, getProjectBySlug } from "@/lib/projects";
 import { findSimilarProjects } from "@/lib/similar";
@@ -14,7 +15,10 @@ interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 3600; // Revalidate every hour
+// Fully static: content comes from git-tracked data files, so it is
+// regenerated on every deploy/build (no ISR needed, and ISR is
+// incompatible with the GitHub Pages static export).
+export const revalidate = false;
 
 // Generate static params for all projects
 export async function generateStaticParams() {
@@ -35,7 +39,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     };
   }
 
-  const pageUrl = `https://fossradar.dev/projects/${slug}`;
+  const pageUrl = `${siteUrl}/projects/${slug}`;
 
   // SEO-optimized title with keywords
   const seoTitle = `${project.name} - ${project.primary_lang} Open Source Project from ${project.location_city}, India | FOSSRadar.dev`;
@@ -61,13 +65,13 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   ];
 
   // Build OG image URL
-  const ogImageUrl = `https://fossradar.dev/projects/${slug}/opengraph-image`;
+  const ogImageUrl = `${siteUrl}/projects/${slug}/opengraph-image`;
 
   return {
     title: seoTitle,
     description: seoDescription.slice(0, 160),
     keywords: keywords,
-    authors: [{ name: "FOSSRadar.dev", url: "https://fossradar.dev" }],
+    authors: [{ name: "FOSSRadar.dev", url: siteUrl }],
     creator: "wbfoss",
     publisher: "wbfoss",
     alternates: {
@@ -139,7 +143,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const allProjects = loadAllProjects();
   const similarProjects = findSimilarProjects(project, allProjects, 4);
 
-  const pageUrl = `https://fossradar.dev/projects/${slug}`;
+  const pageUrl = `${siteUrl}/projects/${slug}`;
 
   // SoftwareApplication Schema for rich results
   const softwareSchema = {
@@ -233,8 +237,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <div className="min-h-screen bg-gray-950">
       <BreadcrumbSchema
         items={[
-          { name: "Home", url: "https://fossradar.dev" },
-          { name: "Projects", url: "https://fossradar.dev" },
+          { name: "Home", url: siteUrl },
+          { name: "Projects", url: siteUrl },
           { name: project.name, url: pageUrl },
         ]}
       />
